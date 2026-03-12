@@ -1,0 +1,62 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 40 10% 98%;
+    --foreground: 40 10% 10%;
+    --card: 0 0% 100%;
+    --card-foreground: 40 10% 10%;
+    --primary: 153 45% 30%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 40 8% 95%;
+    --secondary-foreground: 40 10% 25%;
+    --muted: 40 8% 93%;
+    --muted-foreground: 40 6% 45%;
+    --accent: 40 8% 93%;
+    --accent-foreground: 40 10% 15%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 37 12% 88%;
+    --input: 37 12% 88%;
+    --ring: 153 45% 30%;
+    --radius: 0.5rem;
+    --sidebar: 40 10% 8%;
+    --sidebar-foreground: 40 5% 75%;
+    --sidebar-active: 40 5% 95%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-feature-settings: "cv11", "ss01", "ss03";
+  }
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: hsl(var(--border));
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--muted-foreground));
+}
+
+::selection {
+  background: hsl(153 45% 30% / 0.15);
+}
+
+/* Form inputs */
+.input-field {
+  @apply w-full rounded-lg border border-border bg-card px-3 py-2.5 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring/20 focus:border-ring transition-colors;
+}

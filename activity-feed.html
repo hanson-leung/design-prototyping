@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Activity Feed</title>
+<script src="https://mcp.figma.com/mcp/html-to-design/capture.js" async></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: #F5F5F7;
+    color: #1C1C1E;
+    max-width: 768px;
+    margin: 0 auto;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Header */
+  .header {
+    background: #fff;
+    padding: 20px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #E5E5EA;
+  }
+  .header-left { display: flex; align-items: center; gap: 12px; }
+  .header h1 {
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+  .header-date {
+    font-size: 14px;
+    color: #8E8E93;
+    font-weight: 400;
+  }
+  .header-actions {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+  .header-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: #F2F2F7;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  .header-btn svg { width: 20px; height: 20px; color: #3A3A3C; }
+  .badge {
+    position: absolute;
+    top: -2px;
+    right: -2px;
+    width: 18px;
+    height: 18px;
+    background: #FF3B30;
+    border-radius: 50%;
+    font-size: 11px;
+    font-weight: 600;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #fff;
+  }
+
+  /* Summary Cards */
+  .summary-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+    padding: 20px 32px;
+    background: #fff;
+    border-bottom: 1px solid #E5E5EA;
+  }
+  .summary-card {
+    background: #F9F9FB;
+    border-radius: 14px;
+    padding: 16px;
+    border: 1px solid #F0F0F2;
+  }
+  .summary-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: #8E8E93;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    margin-bottom: 6px;
+  }
+  .summary-value {
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+  .summary-change {
+    font-size: 12px;
+    font-weight: 500;
+    margin-top: 4px;
+  }
+  .summary-change.positive { color: #34C759; }
+  .summary-change.negative { color: #FF3B30; }
+  .summary-change.neutral { color: #8E8E93; }
+
+  /* Tab Filters */
+  .tab-filters {
+    display: flex;
+    gap: 6px;
+    padding: 14px 32px;
+    background: #fff;
+    border-bottom: 1px solid #E5E5EA;
+    margin-bottom: 8px;
+  }
+  .tab-filter {
+    padding: 8px 18px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 500;
+    white-space: nowrap;
+    border: none;
+    cursor: pointer;
+  }
+  .tab-filter.active {
+    background: #1C1C1E;
+    color: #fff;
+  }
+  .tab-filter:not(.active) {
+    background: #F2F2F7;
+    color: #8E8E93;
+  }
+
+  /* Feed */
+  .feed { padding: 0 0 32px; }
+
+  /* Date Separator */
+  .date-separator {
+    padding: 14px 32px 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #8E8E93;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  /* Activity Item */
+  .activity-card {
+    background: #fff;
+    margin-bottom: 1px;
+    padding: 16px 32px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .activity-card:first-of-type { border-radius: 0; }
+  .activity-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 20px;
+  }
+  .activity-content {
+    flex: 1;
+    min-width: 0;
+  }
+  .activity-title {
+    font-size: 15px;
+    font-weight: 500;
+    margin-bottom: 2px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .activity-title .priority {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 4px;
+  }
+  .priority.high { background: #FFE5E5; color: #FF3B30; }
+  .priority.medium { background: #FFF3E0; color: #FF9500; }
+  .priority.low { background: #E8F5E9; color: #34C759; }
+  .activity-subtitle {
+    font-size: 13px;
+    color: #8E8E93;
+  }
+  .activity-right {
+    text-align: right;
+    flex-shrink: 0;
+  }
+  .activity-amount {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 2px;
+  }
+  .activity-amount.debit { color: #1C1C1E; }
+  .activity-amount.credit { color: #34C759; }
+  .activity-time {
+    font-size: 12px;
+    color: #AEAEB2;
+  }
+  .activity-status {
+    font-size: 12px;
+    font-weight: 500;
+    padding: 4px 10px;
+    border-radius: 6px;
+  }
+  .status-pending { background: #FFF3E0; color: #FF9500; }
+  .status-complete { background: #E8F5E9; color: #34C759; }
+  .status-overdue { background: #FFE5E5; color: #FF3B30; }
+  .status-due { background: #E3F2FD; color: #007AFF; }
+
+  /* Task Item */
+  .task-card {
+    background: #fff;
+    margin-bottom: 1px;
+    padding: 16px 32px;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .task-checkbox {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    border: 2px solid #D1D1D6;
+    flex-shrink: 0;
+    margin-top: 1px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .task-checkbox.checked {
+    background: #34C759;
+    border-color: #34C759;
+  }
+  .task-checkbox.checked svg { display: block; }
+  .task-checkbox svg { width: 14px; height: 14px; color: white; display: none; }
+  .task-content { flex: 1; min-width: 0; }
+  .task-title {
+    font-size: 15px;
+    font-weight: 500;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .task-title.done {
+    text-decoration: line-through;
+    color: #AEAEB2;
+  }
+  .task-meta {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    font-size: 13px;
+    color: #8E8E93;
+  }
+  .task-meta-item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .task-meta-item svg { width: 14px; height: 14px; }
+  .task-right {
+    flex-shrink: 0;
+    text-align: right;
+  }
+
+  /* Inline Recommendation Card */
+  .reco-card {
+    background: #fff;
+    margin: 8px 0;
+    padding: 20px 32px;
+  }
+  .reco-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #8E8E93;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 14px;
+  }
+  .reco-label svg { width: 14px; height: 14px; }
+  .reco-scroll {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    margin: 0 -32px;
+    padding: 0 32px;
+  }
+  .reco-scroll::-webkit-scrollbar { display: none; }
+  .reco-app-card {
+    flex-shrink: 0;
+    width: 220px;
+    background: #F9F9FB;
+    border-radius: 16px;
+    padding: 20px;
+    border: 1px solid #F0F0F2;
+  }
+  .reco-app-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    color: white;
+    font-weight: 600;
+  }
+  .reco-app-name {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 2px;
+  }
+  .reco-app-category {
+    font-size: 12px;
+    color: #8E8E93;
+    margin-bottom: 8px;
+  }
+  .reco-app-desc {
+    font-size: 13px;
+    color: #6B6B6F;
+    line-height: 1.35;
+    margin-bottom: 14px;
+  }
+  .reco-app-btn {
+    background: #007AFF;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 8px 20px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    width: 100%;
+  }
+
+  /* Inline Ad Card */
+  .ad-card {
+    background: #fff;
+    margin: 8px 0;
+    overflow: hidden;
+  }
+  .ad-label-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 32px;
+  }
+  .ad-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: #AEAEB2;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+  }
+  .ad-info-btn {
+    font-size: 11px;
+    color: #AEAEB2;
+    background: none;
+    border: 1px solid #E5E5EA;
+    border-radius: 4px;
+    padding: 2px 8px;
+    cursor: pointer;
+  }
+  .ad-hero {
+    width: 100%;
+    height: 200px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .ad-hero-content {
+    text-align: center;
+    color: white;
+    padding: 24px;
+    z-index: 1;
+  }
+  .ad-hero-logo {
+    width: 52px;
+    height: 52px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 14px;
+    margin: 0 auto 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    backdrop-filter: blur(10px);
+  }
+  .ad-hero-title {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .ad-hero-subtitle {
+    font-size: 14px;
+    opacity: 0.8;
+  }
+  .ad-body {
+    padding: 16px 32px 20px;
+  }
+  .ad-body-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .ad-brand-logo {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: 700;
+    color: white;
+    flex-shrink: 0;
+  }
+  .ad-brand-name { font-size: 14px; font-weight: 600; }
+  .ad-brand-tag { font-size: 12px; color: #8E8E93; }
+  .ad-text {
+    font-size: 14px;
+    color: #3A3A3C;
+    line-height: 1.45;
+    margin-bottom: 14px;
+  }
+  .ad-cta {
+    display: block;
+    width: 100%;
+    background: #007AFF;
+    color: white;
+    border: none;
+    border-radius: 12px;
+    padding: 14px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+  }
+
+  /* Upsell Card */
+  .upsell-card {
+    background: linear-gradient(135deg, #EEF2FF 0%, #E0E7FF 100%);
+    margin: 8px 0;
+    padding: 24px 32px;
+    border: 1px solid rgba(99, 102, 241, 0.15);
+  }
+  .upsell-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+  .upsell-icon {
+    width: 48px;
+    height: 48px;
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    flex-shrink: 0;
+    color: white;
+  }
+  .upsell-title {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 4px;
+    color: #1C1C1E;
+  }
+  .upsell-subtitle {
+    font-size: 14px;
+    color: #6B6B6F;
+    line-height: 1.4;
+  }
+  .upsell-features {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .upsell-feature {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    color: #3A3A3C;
+  }
+  .upsell-feature-check {
+    width: 22px;
+    height: 22px;
+    background: #6366f1;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .upsell-feature-check svg { width: 12px; height: 12px; color: #fff; }
+  .upsell-actions {
+    display: flex;
+    gap: 10px;
+  }
+  .upsell-cta {
+    flex: 1;
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    padding: 14px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .upsell-dismiss-btn {
+    padding: 14px 20px;
+    background: rgba(99, 102, 241, 0.1);
+    border: none;
+    border-radius: 12px;
+    font-size: 14px;
+    color: #6B6B6F;
+    cursor: pointer;
+  }
+
+  /* Section divider */
+  .section-gap { height: 8px; }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <div class="header-left">
+    <div>
+      <h1>Activity</h1>
+      <div class="header-date">Monday, Feb 17</div>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="header-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+    </button>
+    <button class="header-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+    <button class="header-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+      <span class="badge">5</span>
+    </button>
+  </div>
+</div>
+
+<!-- Summary Cards -->
+<div class="summary-row">
+  <div class="summary-card">
+    <div class="summary-label">Balance</div>
+    <div class="summary-value">$12,480</div>
+    <div class="summary-change positive">+2.4% this week</div>
+  </div>
+  <div class="summary-card">
+    <div class="summary-label">Spent Today</div>
+    <div class="summary-value">$284</div>
+    <div class="summary-change negative">Over budget by $34</div>
+  </div>
+  <div class="summary-card">
+    <div class="summary-label">Tasks Due</div>
+    <div class="summary-value">7</div>
+    <div class="summary-change neutral">3 high priority</div>
+  </div>
+</div>
+
+<!-- Filter Tabs -->
+<div class="tab-filters">
+  <button class="tab-filter active">All</button>
+  <button class="tab-filter">Transactions</button>
+  <button class="tab-filter">Tasks</button>
+  <button class="tab-filter">Bills</button>
+  <button class="tab-filter">Reminders</button>
+</div>
+
+<!-- Feed -->
+<div class="feed">
+
+  <!-- Date: Today -->
+  <div class="date-separator">Today</div>
+
+  <!-- Task: Overdue invoice -->
+  <div class="task-card">
+    <div class="task-checkbox">
+      <svg viewBox="0 0 12 12" fill="none"><path d="M2.5 6.5L4.5 8.5l5-5" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <div class="task-content">
+      <div class="task-title">
+        Send Q4 invoice to Acme Corp
+        <span class="priority high">Overdue</span>
+      </div>
+      <div class="task-meta">
+        <span class="task-meta-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          Due Feb 14
+        </span>
+        <span class="task-meta-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v10l4 2"/><circle cx="12" cy="12" r="10"/></svg>
+          3 days overdue
+        </span>
+      </div>
+    </div>
+    <div class="task-right">
+      <span class="activity-status status-overdue">Overdue</span>
+    </div>
+  </div>
+
+  <!-- Transaction -->
+  <div class="activity-card">
+    <div class="activity-icon" style="background: #E8F5E9;">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#34C759" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M17 7l-5-5-5 5"/></svg>
+    </div>
+    <div class="activity-content">
+      <div class="activity-title">Payment received</div>
+      <div class="activity-subtitle">Wire transfer from Globex Industries</div>
+    </div>
+    <div class="activity-right">
+      <div class="activity-amount credit">+$4,200.00</div>
+      <div class="activity-time">10:32 AM</div>
+    </div>
+  </div>
+
+  <!-- Task: Review budget -->
+  <div class="task-card">
+    <div class="task-checkbox">
+      <svg viewBox="0 0 12 12" fill="none"><path d="M2.5 6.5L4.5 8.5l5-5" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <div class="task-content">
+      <div class="task-title">
+        Review monthly budget report
+        <span class="priority medium">Medium</span>
+      </div>
+      <div class="task-meta">
+        <span class="task-meta-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          Due today
+        </span>
+        <span class="task-meta-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4-4v2"/><circle cx="9" cy="7" r="4"/></svg>
+          Assigned to you
+        </span>
+      </div>
+    </div>
+    <div class="task-right">
+      <span class="activity-status status-due">Due Today</span>
+    </div>
+  </div>
+
+  <!-- Transaction -->
+  <div class="activity-card">
+    <div class="activity-icon" style="background: #FFF3E0;">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#FF9500" stroke-width="2" stroke-linecap="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+    </div>
+    <div class="activity-content">
+      <div class="activity-title">Subscription renewal</div>
+      <div class="activity-subtitle">Adobe Creative Cloud - Annual plan</div>
+    </div>
+    <div class="activity-right">
+      <div class="activity-amount debit">-$659.88</div>
+      <div class="activity-time">9:15 AM</div>
+    </div>
+  </div>
+
+  <!-- Transaction -->
+  <div class="activity-card">
+    <div class="activity-icon" style="background: #F3E8FF;">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#8B5CF6" stroke-width="2" stroke-linecap="round"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg>
+    </div>
+    <div class="activity-content">
+      <div class="activity-title">AWS monthly bill</div>
+      <div class="activity-subtitle">Auto-pay processed - Cloud infrastructure</div>
+    </div>
+    <div class="activity-right">
+      <div class="activity-amount debit">-$1,247.32</div>
+      <div class="activity-time">8:00 AM</div>
+    </div>
+  </div>
+
+  <!-- Inline Recommendation: Suggested Integrations -->
+  <div class="reco-card">
+    <div class="reco-label">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      Recommended for you
+    </div>
+    <div class="reco-scroll">
+      <div class="reco-app-card">
+        <div class="reco-app-icon" style="background: linear-gradient(135deg, #34C759, #30B350);">$</div>
+        <div class="reco-app-name">SmartBudget</div>
+        <div class="reco-app-category">Budgeting & Savings</div>
+        <div class="reco-app-desc">AI-powered budget tracking that learns your spending patterns and suggests savings goals.</div>
+        <button class="reco-app-btn">Connect Free</button>
+      </div>
+      <div class="reco-app-card">
+        <div class="reco-app-icon" style="background: linear-gradient(135deg, #007AFF, #0055CC);">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="white" stroke-width="2"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 14l2 2 4-4"/></svg>
+        </div>
+        <div class="reco-app-name">TaskFlow Pro</div>
+        <div class="reco-app-category">Project Management</div>
+        <div class="reco-app-desc">Sync your tasks, invoices, and deadlines into one unified workflow dashboard.</div>
+        <button class="reco-app-btn">Try for Free</button>
+      </div>
+      <div class="reco-app-card">
+        <div class="reco-app-icon" style="background: linear-gradient(135deg, #FF9500, #FF6B00);">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="white" stroke-width="2"><path d="M12 20V10M18 20V4M6 20v-4"/></svg>
+        </div>
+        <div class="reco-app-name">SpendScope</div>
+        <div class="reco-app-category">Analytics & Reports</div>
+        <div class="reco-app-desc">Visualize your cash flow with real-time charts, forecasts, and spending breakdowns.</div>
+        <button class="reco-app-btn">Get Started</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Date: Yesterday -->
+  <div class="date-separator">Yesterday</div>
+
+  <!-- Completed task -->
+  <div class="task-card">
+    <div class="task-checkbox checked">
+      <svg viewBox="0 0 12 12" fill="none"><path d="M2.5 6.5L4.5 8.5l5-5" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <div class="task-content">
+      <div class="task-title done">File quarterly tax estimate</div>
+      <div class="task-meta">
+        <span class="task-meta-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          Completed Feb 16
+        </span>
+      </div>
+    </div>
+    <div class="task-right">
+      <span class="activity-status status-complete">Done</span>
+    </div>
+  </div>
+
+  <!-- Transaction -->
+  <div class="activity-card">
+    <div class="activity-icon" style="background: #E3F2FD;">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#007AFF" stroke-width="2" stroke-linecap="round"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 014-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 01-4 4H3"/></svg>
+    </div>
+    <div class="activity-content">
+      <div class="activity-title">Transfer to savings</div>
+      <div class="activity-subtitle">Monthly auto-transfer - Emergency fund</div>
+    </div>
+    <div class="activity-right">
+      <div class="activity-amount debit">-$500.00</div>
+      <div class="activity-time">6:00 AM</div>
+    </div>
+  </div>
+
+  <!-- Sponsored Ad -->
+  <div class="ad-card">
+    <div class="ad-label-bar">
+      <span class="ad-label">Sponsored</span>
+      <button class="ad-info-btn">Why this ad?</button>
+    </div>
+    <div class="ad-hero" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%);">
+      <div style="position:absolute;inset:0;background:radial-gradient(circle at 25% 50%, rgba(99,102,241,0.25) 0%, transparent 60%);"></div>
+      <div style="position:absolute;inset:0;background:radial-gradient(circle at 75% 30%, rgba(34,197,94,0.15) 0%, transparent 50%);"></div>
+      <div class="ad-hero-content">
+        <div class="ad-hero-logo">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="white" stroke-width="2"><path d="M12 2v20M17 7l-5-5-5 5M17 17l-5 5-5-5"/></svg>
+        </div>
+        <div class="ad-hero-title">Vaulta Business Banking</div>
+        <div class="ad-hero-subtitle">Banking built for modern businesses</div>
+      </div>
+    </div>
+    <div class="ad-body">
+      <div class="ad-body-header">
+        <div class="ad-brand-logo" style="background: linear-gradient(135deg, #22c55e, #16a34a);">V</div>
+        <div>
+          <div class="ad-brand-name">Vaulta</div>
+          <div class="ad-brand-tag">vaulta.com</div>
+        </div>
+      </div>
+      <div class="ad-text">Earn 4.5% APY on your business cash. Unlimited transactions, automated invoicing, and real-time expense tracking — all in one account. No monthly fees.</div>
+      <button class="ad-cta">Open a Free Account</button>
+    </div>
+  </div>
+
+  <!-- Task -->
+  <div class="task-card">
+    <div class="task-checkbox">
+      <svg viewBox="0 0 12 12" fill="none"><path d="M2.5 6.5L4.5 8.5l5-5" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <div class="task-content">
+      <div class="task-title">
+        Approve team expense reports (4 pending)
+        <span class="priority high">High</span>
+      </div>
+      <div class="task-meta">
+        <span class="task-meta-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          Due Feb 18
+        </span>
+        <span class="task-meta-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1v22M1 12h22"/></svg>
+          $3,847 total
+        </span>
+      </div>
+    </div>
+    <div class="task-right">
+      <span class="activity-status status-pending">Pending</span>
+    </div>
+  </div>
+
+  <!-- Transaction -->
+  <div class="activity-card">
+    <div class="activity-icon" style="background: #FFE5E5;">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#FF3B30" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+    </div>
+    <div class="activity-content">
+      <div class="activity-title">Declined transaction</div>
+      <div class="activity-subtitle">Card ending 4821 - Insufficient funds flagged</div>
+    </div>
+    <div class="activity-right">
+      <div class="activity-amount debit">-$2,100.00</div>
+      <div class="activity-time">Yesterday, 3:22 PM</div>
+    </div>
+  </div>
+
+  <!-- Upsell Card -->
+  <div class="upsell-card">
+    <div class="upsell-header">
+      <div class="upsell-icon">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="white" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+      </div>
+      <div>
+        <div class="upsell-title">Upgrade to Pro Plan</div>
+        <div class="upsell-subtitle">Unlock powerful automation, advanced analytics, and priority support for your business.</div>
+      </div>
+    </div>
+    <div class="upsell-features">
+      <div class="upsell-feature">
+        <div class="upsell-feature-check"><svg viewBox="0 0 12 12" fill="none"><path d="M2.5 6.5L4.5 8.5l5-5" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <span>Automated recurring invoices & payment reminders</span>
+      </div>
+      <div class="upsell-feature">
+        <div class="upsell-feature-check"><svg viewBox="0 0 12 12" fill="none"><path d="M2.5 6.5L4.5 8.5l5-5" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <span>Cash flow forecasting with AI-powered insights</span>
+      </div>
+      <div class="upsell-feature">
+        <div class="upsell-feature-check"><svg viewBox="0 0 12 12" fill="none"><path d="M2.5 6.5L4.5 8.5l5-5" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <span>Custom task workflows and team permissions</span>
+      </div>
+    </div>
+    <div class="upsell-actions">
+      <button class="upsell-cta">Start Pro Trial — $19/mo</button>
+      <button class="upsell-dismiss-btn">Maybe Later</button>
+    </div>
+  </div>
+
+  <!-- Task -->
+  <div class="task-card">
+    <div class="task-checkbox">
+      <svg viewBox="0 0 12 12" fill="none"><path d="M2.5 6.5L4.5 8.5l5-5" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <div class="task-content">
+      <div class="task-title">
+        Reconcile February bank statements
+        <span class="priority low">Low</span>
+      </div>
+      <div class="task-meta">
+        <span class="task-meta-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          Due Feb 28
+        </span>
+        <span class="task-meta-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/></svg>
+          47 of 63 matched
+        </span>
+      </div>
+    </div>
+    <div class="task-right">
+      <span class="activity-status status-pending">In Progress</span>
+    </div>
+  </div>
+
+  <!-- Transaction -->
+  <div class="activity-card">
+    <div class="activity-icon" style="background: #E8F5E9;">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#34C759" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M17 7l-5-5-5 5"/></svg>
+    </div>
+    <div class="activity-content">
+      <div class="activity-title">Client payment</div>
+      <div class="activity-subtitle">Invoice #1089 - NovaTech Solutions</div>
+    </div>
+    <div class="activity-right">
+      <div class="activity-amount credit">+$8,500.00</div>
+      <div class="activity-time">Yesterday, 11:45 AM</div>
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>

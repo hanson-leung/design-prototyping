@@ -1,0 +1,36 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm install)",
+      "Bash(npm run dev:*)",
+      "Bash(npm install:*)",
+      "Bash(npx tailwindcss:*)",
+      "Bash(npm uninstall:*)",
+      "Bash(npx vite build:*)",
+      "Bash(/usr/bin/curl -s -o /dev/null -w '%{http_code}' http://localhost:5173/)",
+      "Bash(/usr/bin/curl:*)",
+      "Bash(/usr/bin/curl -s -o /dev/null -w '%{http_code}' http://localhost:5173/analytics)",
+      "Bash(kill:*)",
+      "WebSearch",
+      "Bash(claude mcp add:*)",
+      "mcp__figma__generate_figma_design",
+      "Bash(lsof:*)",
+      "Bash(open:*)",
+      "WebFetch(domain:ramp.com)",
+      "WebFetch(domain:localhost)",
+      "Bash(curl:*)",
+      "WebFetch(domain:brandfetch.com)",
+      "WebFetch(domain:nicelydone.club)",
+      "WebFetch(domain:builders.ramp.com)",
+      "WebFetch(domain:bakkenbaeck.com)",
+      "WebFetch(domain:www.redantler.com)",
+      "WebFetch(domain:fontsinuse.com)",
+      "WebFetch(domain:support.ramp.com)",
+      "WebFetch(domain:efficient.app)",
+      "WebFetch(domain:www.figma.com)",
+      "Bash(npx vite:*)",
+      "mcp__figma__get_design_context",
+      "mcp__figma__get_screenshot"
+    ]
+  }
+}
